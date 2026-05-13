@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stasya Bank</title>
+  <style>
+    :root {
+      --bg: #0a0a1a;
+      --bg-card: #12122a;
+      --bg-input: #1a1a35;
+      --accent: #6C5CE7;
+      --accent2: #a29bfe;
+      --gold: #f39c12;
+      --success: #00b894;
+      --danger: #e74c3c;
+      --text: #e0e0e0;
+      --text-muted: #888;
+      --border: #2a2a4a;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container { max-width: 480px; margin: 0 auto; padding: 20px; }
+
+    /* Auth */
+    .auth-screen {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .auth-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px; width: 100%; max-width: 400px;
+    }
+    .auth-card h1 { text-align: center; margin-bottom: 8px; font-size: 24px; }
+    .auth-card .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 24px; font-size: 14px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
+    .form-group input {
+      width: 100%; padding: 12px; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text); font-size: 15px; outline: none;
+    }
+    .form-group input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm);
+      font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: #5a4bd1; }
+    .btn-secondary { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-sm { padding: 8px 16px; font-size: 13px; width: auto; }
+    .link { color: var(--accent2); text-decoration: none; font-size: 14px; }
+    .link:hover { text-decoration: underline; }
+    .error { color: var(--danger); font-size: 13px; margin-top: 4px; }
+    .success { color: var(--success); font-size: 13px; margin-top: 4px; }
+
+    /* Header */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+    }
+    .header h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .header .user-info { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+    /* Card */
+    .bank-card {
+      background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 50%, #1a1a3e 100%);
+      border-radius: 16px; padding: 24px; margin: 20px 0;
+      border: 1px solid rgba(108,92,231,0.3);
+      box-shadow: 0 8px 32px rgba(108,92,231,0.2);
+      position: relative; overflow: hidden;
+    }
+    .bank-card::before {
+      content: ''; position: absolute; top: -50%; right: -50%;
+      width: 200px; height: 200px; background: radial-gradient(circle, rgba(108,92,231,0.1) 0%, transparent 70%);
+    }
+    .bank-card .card-chip {
+      width: 40px; height: 30px; background: linear-gradient(135deg, #ffd700, #ffaa00);
+      border-radius: 6px; margin-bottom: 20px;
+    }
+    .bank-card .card-number {
+      font-size: 22px; letter-spacing: 3px; font-family: 'Courier New', monospace;
+      margin-bottom: 16px; position: relative; z-index: 1;
+    }
+    .bank-card .card-info {
+      display: flex; justify-content: space-between; position: relative; z-index: 1;
+    }
+    .bank-card .card-info div { font-size: 12px; color: var(--text-muted); }
+    .bank-card .card-info div span { display: block; font-size: 15px; color: var(--text); margin-top: 2px; }
+    .bank-card .card-brand {
+      position: absolute; bottom: 20px; right: 24px; font-size: 20px; font-weight: 900;
+      color: rgba(255,255,255,0.15); letter-spacing: 2px;
+    }
+
+    /* Balance */
+    .balance-section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin: 16px 0;
+    }
+    .balance-amount {
+      font-size: 36px; font-weight: 700; color: var(--accent2);
+      display: flex; align-items: baseline; gap: 8px;
+    }
+    .balance-amount .currency { font-size: 16px; color: var(--text-muted); }
+    .balance-rate { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin: 16px 0; background: var(--bg-card); border-radius: var(--radius); padding: 4px; }
+    .tab {
+      flex: 1; padding: 10px; text-align: center; border-radius: var(--radius-sm);
+      cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;
+    }
+    .tab.active { background: var(--accent); color: white; }
+    .tab:not(.active):hover { background: var(--bg-input); }
+
+    /* Transactions */
+    .txn-list { display: flex; flex-direction: column; gap: 8px; }
+    .txn-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+    .txn-icon {
+      width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; flex-shrink: 0;
+    }
+    .txn-icon.in { background: rgba(0,184,148,0.15); color: var(--success); }
+    .txn-icon.out { background: rgba(231,76,60,0.15); color: var(--danger); }
+    .txn-icon.topup { background: rgba(108,92,231,0.15); color: var(--accent2); }
+    .txn-details { flex: 1; }
+    .txn-details .txn-desc { font-size: 14px; }
+    .txn-details .txn-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .txn-amount { font-weight: 600; font-size: 15px; }
+    .txn-amount.positive { color: var(--success); }
+    .txn-amount.negative { color: var(--danger); }
+
+    /* API Section */
+    .api-section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin: 16px 0;
+    }
+    .api-key-display {
+      background: var(--bg-input); padding: 12px; border-radius: var(--radius-sm);
+      font-family: 'Courier New', monospace; font-size: 13px; word-break: break-all;
+      margin: 8px 0; display: flex; align-items: center; justify-content: space-between;
+    }
+    .copy-btn {
+      background: var(--accent); color: white; border: none; padding: 6px 12px;
+      border-radius: 4px; cursor: pointer; font-size: 12px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7); display: flex; align-items: center;
+      justify-content: center; z-index: 100;
+    }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; width: 90%; max-width: 400px;
+    }
+    .modal h3 { margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+    /* Toggle */
+    .toggle {
+      width: 44px; height: 24px; background: var(--border); border-radius: 12px;
+      position: relative; cursor: pointer; transition: background 0.2s;
+    }
+    .toggle.on { background: var(--success); }
+    .toggle::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 20px; height: 20px; background: white; border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-8 { margin-bottom: 8px; }
+    .text-muted { color: var(--text-muted); font-size: 13px; }
+    .text-center { text-align: center; }
+    .gap-8 { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    // Stasya Bank SPA
+    const API = '';
+
+    let state = { user: null, token: localStorage.getItem('sb_token'), tab: 'balance', txns: [] };
+
+    async function apiCall(method, url, body) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+      const res = await fetch(API + url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ошибка');
+      return data;
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      if (!state.user) {
+        root.innerHTML = renderAuth();
+        bindAuthEvents();
+      } else {
+        root.innerHTML = renderApp();
+        bindAppEvents();
+      }
+    }
+
+    function renderAuth() {
+      const mode = new URLSearchParams(location.search).get('mode') || 'login';
+      const isLogin = mode === 'login';
+      return `
+        <div class="auth-screen">
+          <div class="auth-card">
+            <h1>🏦 Stasya Bank</h1>
+            <p class="subtitle">Банк в валюте Stasya Coins (1 SC = 1 коп)</p>
+            <div class="tabs">
+              <div class="tab ${isLogin ? 'active' : ''}" onclick="location.search='?mode=login'">Вход</div>
+              <div class="tab ${!isLogin ? 'active' : ''}" onclick="location.search='?mode=register'">Регистрация</div>
+            </div>
+            <form id="auth-form">
+              ${!isLogin ? '<div class="form-group"><label>Имя пользователя</label><input name="username" required minlength="3"></div>' : ''}
+              <div class="form-group"><label>${isLogin ? 'Логин или Email' : 'Email'}</label><input name="login" type="${isLogin ? 'text' : 'email'}" required></div>
+              <div class="form-group"><label>Пароль</label><input name="password" type="password" required minlength="6"></div>
+              ${!isLogin ? '<div class="form-group"><label>Отображаемое имя</label><input name="displayName"></div>' : ''}
+              <div id="auth-error" class="error" style="display:none"></div>
+              <button type="submit" class="btn btn-primary mt-8">${isLogin ? 'Войти' : 'Зарегистрироваться'}</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    function bindAuthEvents() {
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const mode = new URLSearchParams(location.search).get('mode') || 'login';
+        const form = e.target;
+        const errEl = document.getElementById('auth-error');
+        errEl.style.display = 'none';
+        try {
+          const body = { password: form.password.value };
+          if (mode === 'register') {
+            body.username = form.username.value;
+            body.email = form.login.value;
+            body.displayName = form.displayName.value;
+            const data = await apiCall('POST', '/api/auth/register', body);
+            state.token = data.token; state.user = data.user;
+            localStorage.setItem('sb_token', data.token);
+            render();
+          } else {
+            body.login = form.login.value;
+            const data = await apiCall('POST', '/api/auth/login', body);
+            state.token = data.token; state.user = data.user;
+            localStorage.setItem('sb_token', data.token);
+            render();
+          }
+        } catch(err) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+      });
+    }
+
+    function renderApp() {
+      const u = state.user;
+      return `
+        <div class="header">
+          <h2>🏦 Stasya Bank</h2>
+          <div class="user-info">
+            <span>${u.display_name || u.username}</span>
+            <button class="btn btn-sm btn-secondary" onclick="logout()">Выйти</button>
+          </div>
+        </div>
+        <div class="container">
+          <!-- Карта -->
+          <div class="bank-card">
+            <div class="card-chip"></div>
+            <div class="card-number">${u.card_number || '•••• •••• •••• ••••'}</div>
+            <div class="card-info">
+              <div>Держатель<span>${u.card_holder || u.display_name || u.username}</span></div>
+              <div>Срок<span>${u.card_expiry || '••/••'}</span></div>
+            </div>
+            <div class="card-brand">STASYA PAY</div>
+          </div>
+
+          <!-- Баланс -->
+          <div class="balance-section">
+            <div class="text-muted mb-8">Баланс</div>
+            <div class="balance-amount">${(u.balance / 100).toFixed(2)} <span class="currency">SC</span></div>
+            <div class="balance-rate">≈ ${(u.balance / 100).toFixed(2)} ₽ • 1 SC = 1 коп</div>
+          </div>
+
+          <!-- Табы -->
+          <div class="tabs">
+            <div class="tab ${state.tab === 'balance' ? 'active' : ''}" onclick="switchTab('balance')">💰 Баланс</div>
+            <div class="tab ${state.tab === 'transfer' ? 'active' : ''}" onclick="switchTab('transfer')">💸 Перевод</div>
+            <div class="tab ${state.tab === 'topup' ? 'active' : ''}" onclick="switchTab('topup')">➕ Пополнить</div>
+            <div class="tab ${state.tab === 'api' ? 'active' : ''}" onclick="switchTab('api')">🔌 API</div>
+          </div>
+
+          ${renderTabContent()}
+        </div>`;
+    }
+
+    function renderTabContent() {
+      switch(state.tab) {
+        case 'balance': return renderTransactions();
+        case 'transfer': return renderTransfer();
+        case 'topup': return renderTopup();
+        case 'api': return renderApi();
+        default: return '';
+      }
+    }
+
+    function renderTransactions() {
+      return `
+        <div>
+          <div class="flex-between mb-8">
+            <h3>📋 История операций</h3>
+            <button class="btn btn-sm btn-secondary" onclick="loadTransactions()">🔄</button>
+          </div>
+          <div class="txn-list" id="txn-list">
+            ${state.txns.length === 0 ? '<p class="text-muted text-center mt-16">Нет операций</p>' : state.txns.map(t => {
+              const isIn = t.to_user === state.user.id || t.type === 'topup' || t.type === 'api_deposit';
+              const isOut = t.from_user === state.user.id || t.type === 'api_charge';
+              const icon = t.type === 'topup' ? '💳' : (isIn ? '📥' : '📤');
+              const iconClass = t.type === 'topup' ? 'topup' : (isIn ? 'in' : 'out');
+              const amt = isIn || t.type === 'topup' || t.type === 'api_deposit' ? `+${(t.amount/100).toFixed(2)}` : `-${(t.amount/100).toFixed(2)}`;
+              const amtClass = (isIn || t.type === 'topup' || t.type === 'api_deposit') ? 'positive' : 'negative';
+              return `
+                <div class="txn-item">
+                  <div class="txn-icon ${iconClass}">${icon}</div>
+                  <div class="txn-details">
+                    <div class="txn-desc">${t.description || t.type}</div>
+                    <div class="txn-date">${new Date(t.created_at).toLocaleString('ru-RU')}</div>
+                  </div>
+                  <div class="txn-amount ${amtClass}">${amt} SC</div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderTransfer() {
+      return `
+        <div>
+          <h3 class="mb-8">💸 Перевод Stasya Coins</h3>
+          <div class="tabs mb-8">
+            <div class="tab active" id="tab-user" onclick="switchTransferTab('user')">По имени</div>
+            <div class="tab" id="tab-card" onclick="switchTransferTab('card')">По карте</div>
+          </div>
+          <div id="transfer-user">
+            <div class="form-group"><label>Получатель (username)</label><input id="transfer-username" placeholder="@username"></div>
+            <div class="form-group"><label>Сумма (SC)</label><input id="transfer-amount-user" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+            <div class="form-group"><label>Описание</label><input id="transfer-desc-user" placeholder="За что..."></div>
+            <button class="btn btn-primary" onclick="doTransfer('user')">Отправить</button>
+          </div>
+          <div id="transfer-card" style="display:none">
+            <div class="form-group"><label>Номер карты</label><input id="transfer-cardnum" placeholder="2200 XXXX XXXX XXXX"></div>
+            <div class="form-group"><label>Сумма (SC)</label><input id="transfer-amount-card" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+            <div class="form-group"><label>Описание</label><input id="transfer-desc-card" placeholder="За что..."></div>
+            <button class="btn btn-primary" onclick="doTransfer('card')">Отправить</button>
+          </div>
+          <div id="transfer-result" class="mt-8"></div>
+        </div>`;
+    }
+
+    function renderTopup() {
+      return `
+        <div>
+          <h3 class="mb-8">➕ Пополнение через ЮKassa</h3>
+          <p class="text-muted mb-8">1 ₽ = 100 SC (1 SC = 1 коп)</p>
+          <div class="form-group"><label>Сумма в рублях</label><input id="topup-amount" type="number" min="1" max="15000" placeholder="100"></div>
+          <div id="topup-preview" class="text-muted mb-8"></div>
+          <button class="btn btn-primary" onclick="doTopup()">Пополнить через ЮKassa</button>
+          <div id="topup-result" class="mt-8"></div>
+        </div>`;
+    }
+
+    function renderApi() {
+      const u = state.user;
+      return `
+        <div class="api-section">
+          <h3 class="mb-8">🔌 API для интеграции</h3>
+          <p class="text-muted mb-8">Используйте API ключ для приёма платежей в Stasya Coins в ваших проектах</p>
+          ${u.api_key ? `
+            <div class="flex-between mb-8">
+              <span class="text-muted">API ключ</span>
+              <div class="toggle ${u.api_enabled ? 'on' : ''}" onclick="toggleApi()"></div>
+            </div>
+            <div class="api-key-display">
+              <span>${u.api_key}</span>
+              <button class="copy-btn" onclick="copyApiKey('${u.api_key}')">📋</button>
+            </div>
+            <p class="text-muted mt-8">Статус: ${u.api_enabled ? '✅ Активен' : '⛔ Выключен'}</p>
+          ` : `
+            <button class="btn btn-primary" onclick="createApiKey()">🔑 Создать API ключ</button>
+          `}
+          <div class="mt-16">
+            <h4 class="mb-8">📖 Документация API</h4>
+            <div style="background:var(--bg-input);padding:12px;border-radius:var(--radius-sm);font-size:13px;">
+              <p class="mb-8"><b>Баланс:</b> <code>GET /api/v1/balance</code></p>
+              <p class="mb-8"><b>Списание:</b> <code>POST /api/v1/charge</code></p>
+              <p class="mb-8"><b>Зачисление:</b> <code>POST /api/v1/deposit</code></p>
+              <p class="mb-8"><b>Платёжная ссылка:</b> <code>POST /api/v1/payment-link</code></p>
+              <p>Заголовок: <code>X-API-Key: ваш_ключ</code></p>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function bindAppEvents() {
+      document.getElementById('topup-amount')?.addEventListener('input', (e) => {
+        const rub = parseFloat(e.target.value) || 0;
+        document.getElementById('topup-preview').textContent = `= ${(rub * 100).toFixed(0)} SC (≈ ${rub.toFixed(2)} ₽)`;
+      });
+    }
+
+    window.switchTab = (tab) => { state.tab = tab; render(); };
+    window.switchTransferTab = (type) => {
+      document.getElementById('tab-user').className = 'tab ' + (type === 'user' ? 'active' : '');
+      document.getElementById('tab-card').className = 'tab ' + (type === 'card' ? 'active' : '');
+      document.getElementById('transfer-user').style.display = type === 'user' ? 'block' : 'none';
+      document.getElementById('transfer-card').style.display = type === 'card' ? 'block' : 'none';
+    };
+
+    window.doTransfer = async (type) => {
+      const resultEl = document.getElementById('transfer-result');
+      try {
+        const body = {
+          amount: Math.round(parseFloat(document.getElementById(`transfer-amount-${type}`).value) * 100)
+        };
+        if (type === 'user') {
+          body.toUsername = document.getElementById('transfer-username').value;
+          body.description = document.getElementById('transfer-desc-user').value;
+        } else {
+          body.cardNumber = document.getElementById('transfer-cardnum').value;
+          body.description = document.getElementById('transfer-desc-card').value;
+        }
+        const data = await apiCall('POST', type === 'user' ? '/api/payments/transfer' : '/api/payments/transfer/card', body);
+        state.user.balance = data.newBalance;
+        resultEl.innerHTML = `<div class="success">✅ Перевод выполнен! Новый баланс: ${(data.newBalance/100).toFixed(2)} SC</div>`;
+        render();
+      } catch(err) { resultEl.innerHTML = `<div class="error">❌ ${err.message}</div>`; }
+    };
+
+    window.doTopup = async () => {
+      const resultEl = document.getElementById('topup-result');
+      try {
+        const amountRub = parseFloat(document.getElementById('topup-amount').value);
+        if (!amountRub || amountRub < 1) throw new Error('Минимальная сумма: 1 ₽');
+        const data = await apiCall('POST', '/api/yookassa/topup', { amountRub });
+        if (data.testMode) {
+          state.user.balance = data.newBalance;
+          resultEl.innerHTML = `<div class="success">✅ Тестовый режим: зачислено ${data.amountSC} SC</div>`;
+          render();
+        } else if (data.confirmationUrl) {
+          resultEl.innerHTML = `<div class="success">✅ <a href="${data.confirmationUrl}" target="_blank" class="link">Перейти к оплате</a></div>`;
+        }
+      } catch(err) { resultEl.innerHTML = `<div class="error">❌ ${err.message}</div>`; }
+    };
+
+    window.createApiKey = async () => {
+      try {
+        const data = await apiCall('POST', '/api/auth/api-key');
+        state.user.api_key = data.apiKey;
+        state.user.api_enabled = true;
+        render();
+      } catch(err) { alert(err.message); }
+    };
+
+    window.toggleApi = async () => {
+      try {
+        const data = await apiCall('PATCH', '/api/auth/api-key/toggle');
+        state.user.api_enabled = data.apiEnabled;
+        render();
+      } catch(err) { alert(err.message); }
+    };
+
+    window.copyApiKey = (key) => {
+      navigator.clipboard.writeText(key).then(() => alert('API ключ скопирован!'));
+    };
+
+    window.loadTransactions = async () => {
+      try {
+        const data = await apiCall('GET', '/api/payments/transactions?limit=50');
+        state.txns = data.transactions;
+        render();
+      } catch(err) { console.error(err); }
+    };
+
+    window.logout = () => {
+      localStorage.removeItem('sb_token');
+      state = { user: null, token: null, tab: 'balance', txns: [] };
+      render();
+    };
+
+    // Init
+    (async () => {
+      if (state.token) {
+        try {
+          const data = await apiCall('GET', '/api/auth/me');
+          state.user = data.user;
+          await window.loadTransactions();
+        } catch(err) {
+          localStorage.removeItem('sb_token');
+          state.token = null;
+        }
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
